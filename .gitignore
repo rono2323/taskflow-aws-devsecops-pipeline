@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Environment files with real settings or secrets (keep .env.example)
+.env
+.env.*
+!.env.example
+
+# Test and coverage output
+coverage/
+
+# Logs
+npm-debug.log*
+*.log
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

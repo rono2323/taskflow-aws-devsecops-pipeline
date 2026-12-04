@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TaskFlow – a simple, professional task management dashboard." />
+  <title>TaskFlow – Task Management</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-layout" id="appLayout">
+
+    <!-- Sidebar navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="brand">
+        <span class="brand-logo" aria-hidden="true">TF</span>
+        <span class="brand-name">TaskFlow</span>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-link active" data-view="dashboard" type="button">
+          <span aria-hidden="true">&#9638;</span> Dashboard
+        </button>
+        <button class="nav-link" data-view="tasks" type="button">
+          <span aria-hidden="true">&#9776;</span> All Tasks
+        </button>
+      </nav>
+
+      <button class="btn btn-primary btn-block" data-open-add type="button">+ Add Task</button>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation">&#9776;</button>
+        <h1 class="page-title" id="pageTitle">Dashboard</h1>
+        <button class="btn btn-primary" data-open-add type="button">+ New Task</button>
+      </header>
+
+      <!-- Dashboard overview -->
+      <section class="view active" id="view-dashboard" aria-labelledby="pageTitle">
+        <div class="stats-grid">
+          <article class="stat-card">
+            <p class="stat-label">Total tasks</p>
+            <p class="stat-value" id="statTotal">—</p>
+          </article>
+          <article class="stat-card stat-success">
+            <p class="stat-label">Completed</p>
+            <p class="stat-value" id="statCompleted">—</p>
+          </article>
+          <article class="stat-card stat-warning">
+            <p class="stat-label">Pending</p>
+            <p class="stat-value" id="statPending">—</p>
+          </article>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Recent tasks</h2>
+            <button class="link-btn" data-view-link="tasks" type="button">View all</button>
+          </div>
+          <div class="task-list" id="recentTasks"></div>
+        </div>
+      </section>
+
+      <!-- All tasks with search and filter -->
+      <section class="view" id="view-tasks" aria-labelledby="pageTitle">
+        <div class="toolbar">
+          <div class="search-box">
+            <input type="search" id="searchInput" placeholder="Search tasks by title or description…" aria-label="Search tasks" autocomplete="off" />
+          </div>
+          <select id="statusFilter" aria-label="Filter tasks by status">
+            <option value="all">All statuses</option>
+            <option value="pending">Pending</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+
+        <div class="card">
+          <div class="task-list" id="allTasks"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add / Edit task modal -->
+  <div class="modal" id="taskModal" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add Task</h2>
+        <button class="icon-btn" data-close-modal type="button" aria-label="Close dialog">&times;</button>
+      </div>
+
+      <form id="taskForm" novalidate>
+        <div class="form-group">
+          <label for="taskTitle">Title <span class="required">*</span></label>
+          <input type="text" id="taskTitle" name="title" maxlength="120" autocomplete="off" />
+          <small class="field-error" id="titleError"></small>
+        </div>
+
+        <div class="form-group">
+          <label for="taskDescription">Description</label>
+          <textarea id="taskDescription" name="description" rows="4" maxlength="1000"></textarea>
+          <small class="field-error" id="descriptionError"></small>
+        </div>
+
+        <div class="form-group">
+          <label for="taskStatus">Status</label>
+          <select id="taskStatus" name="status">
+            <option value="Pending">Pending</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-ghost" data-close-modal type="button">Cancel</button>
+          <button class="btn btn-primary" id="saveTaskBtn" type="submit">Create task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
