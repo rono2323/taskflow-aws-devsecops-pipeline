@@ -7,6 +7,7 @@ pipeline {
     }
 
     stages {
+
         stage('Checkout') {
             steps {
                 checkout scm
@@ -29,6 +30,18 @@ pipeline {
             }
         }
 
+        stage('Trivy Filesystem Scan') {
+            steps {
+                sh '''
+                    trivy fs \
+                    --scanners vuln,misconfig,secret \
+                    --severity HIGH,CRITICAL \
+                    --exit-code 1 \
+                    .
+                '''
+            }
+        }
+
         stage('Build Information') {
             steps {
                 sh 'git log -1 --oneline'
@@ -41,8 +54,13 @@ pipeline {
         success {
             echo 'CI pipeline successful!'
         }
+
         failure {
             echo 'CI pipeline failed. Check console output.'
+        }
+
+        always {
+            echo 'TaskFlow CI pipeline execution finished.'
         }
     }
 }
