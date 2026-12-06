@@ -30,14 +30,52 @@ pipeline {
             }
         }
 
+        stage('SonarQube Analysis') {
+            steps {
+                withCredentials([string(
+                    credentialsId: 'sonar-token',
+                    variable: 'SONAR_TOKEN'
+                )]) {
+                    sh '''
+                        docker run --rm \
+                          -e SONAR_HOST_URL="https://sonarcloud.io" \
+                          -e SONAR_TOKEN="$SONAR_TOKEN" \
+                          -v "$WORKSPACE:/usr/src" \
+                          sonarsource/sonar-scanner-cli
+                    '''
+                }
+            }
+        }
+
         stage('Trivy Filesystem Scan') {
             steps {
                 sh '''
                     trivy fs \
-                    --scanners vuln,misconfig,secret \
-                    --severity HIGH,CRITICAL \
-                    --exit-code 1 \
-                    .
+                      --scanners vuln,misconfig,secret \
+                      --severity HIGH,CRITICAL \
+                      --exit-code 1 \
+                      .
+                '''
+            }
+        }
+
+        stage('Docker Image Build') {
+            steps {
+                sh '''
+                    docker build \
+                      -t taskflow:${BUILD_NUMBER} \
+                      -f backend/Dockerfile .
+                '''
+            }
+        }
+
+        stage('Trivy Image Scan') {
+            steps {
+                sh '''
+                    trivy image \
+                      --severity HIGH,CRITICAL \
+                      --exit-code 1 \
+                      taskflow:${BUILD_NUMBER}
                 '''
             }
         }
