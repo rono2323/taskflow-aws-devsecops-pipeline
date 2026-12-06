@@ -13,20 +13,36 @@ pipeline {
             }
         }
 
+        stage('Install Dependencies') {
+            steps {
+                dir('backend') {
+                    sh 'npm ci'
+                }
+            }
+        }
+
+        stage('Run Unit Tests') {
+            steps {
+                dir('backend') {
+                    sh 'npm test -- --coverage'
+                }
+            }
+        }
+
         stage('Build Information') {
             steps {
-                echo 'TaskFlow DevSecOps Pipeline Started'
                 sh 'git log -1 --oneline'
+                echo 'TaskFlow CI pipeline completed!'
             }
         }
     }
 
     post {
         success {
-            echo 'Pipeline completed successfully!'
+            echo 'CI pipeline successful!'
         }
         failure {
-            echo 'Pipeline failed. Check the console output.'
+            echo 'CI pipeline failed. Check console output.'
         }
     }
 }
