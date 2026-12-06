@@ -1,0 +1,33 @@
+
+services:
+  mongodb:
+    image: mongo:8
+    container_name: taskflow-mongodb
+    restart: unless-stopped
+    volumes:
+      - taskflow-data:/data/db
+    networks:
+      - taskflow-network
+
+  backend:
+    image: ${DOCKERHUB_USERNAME}/taskflow:${IMAGE_TAG}
+    container_name: taskflow-backend
+    restart: unless-stopped
+    ports:
+      - "80:5500"
+    environment:
+      NODE_ENV: production
+      PORT: 5500
+      MONGODB_URI: mongodb://mongodb:27017/taskflow
+      CORS_ORIGIN: ""
+    depends_on:
+      - mongodb
+    networks:
+      - taskflow-network
+
+volumes:
+  taskflow-data:
+
+networks:
+  taskflow-network:
+    driver: bridge
