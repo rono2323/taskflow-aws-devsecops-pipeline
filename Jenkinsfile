@@ -80,6 +80,35 @@ pipeline {
             }
         }
 
+        stage('Push Image to Docker Hub') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-creds',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_PASS'
+                )]) {
+                    sh '''
+                        set +x
+
+                        echo "$DOCKER_PASS" | docker login \
+                          -u "$DOCKER_USER" --password-stdin
+
+                        docker tag taskflow:${BUILD_NUMBER} \
+                          "$DOCKER_USER/taskflow:${BUILD_NUMBER}"
+
+                        docker push "$DOCKER_USER/taskflow:${BUILD_NUMBER}"
+
+                        docker tag taskflow:${BUILD_NUMBER} \
+                          "$DOCKER_USER/taskflow:latest"
+
+                        docker push "$DOCKER_USER/taskflow:latest"
+
+                        docker logout
+                    '''
+                }
+            }
+        }
+
         stage('Build Information') {
             steps {
                 sh 'git log -1 --oneline'
