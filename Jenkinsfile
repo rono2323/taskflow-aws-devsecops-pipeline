@@ -158,6 +158,29 @@ EOF
             }
         }
 
+        stage('Deployment Verification') {
+            steps {
+                sh '''
+                    echo "Checking Docker containers..."
+
+                    cd /opt/taskflow
+
+                    docker compose -f docker-compose.prod.yml ps
+
+                    echo "Checking container status..."
+
+                    docker compose -f docker-compose.prod.yml ps --all
+
+                    echo "Checking application endpoint..."
+
+                    curl -f --retry 5 --retry-delay 5 \
+                      http://localhost:5500/ || exit 1
+
+                    echo "TaskFlow deployment verification successful!"
+                '''
+            }
+        }
+
         stage('Build Information') {
             steps {
                 sh 'git log -1 --oneline'
