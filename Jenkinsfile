@@ -109,25 +109,74 @@ pipeline {
             }
         }
 
+        stage('Deploy to Kubernetes') {
+            steps {
+                sh '''
+                    kubectl apply -f k8s/deployment.yaml
+                    kubectl apply -f k8s/service.yaml
+
+                    kubectl set image deployment/taskflow \
+                      taskflow=rono23/taskflow:${BUILD_NUMBER}
+
+                    kubectl rollout status deployment/taskflow \
+                      --timeout=180s
+                '''
+            }
+        }
+
+        stage('Deploy to EC2') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-creds',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_PASS'
+                )]) {
+                    sh '''
+                        set +x
+
+                        sudo mkdir -p /opt/taskflow
+
+                        sudo cp docker-compose.prod.yml /opt/taskflow/
+
+                        sudo tee /opt/taskflow/.env > /dev/null <<EOF
+DOCKERHUB_USERNAME=${DOCKER_USER}
+IMAGE_TAG=${BUILD_NUMBER}
+EOF
+
+                        echo "$DOCKER_PASS" | docker login \
+                          -u "$DOCKER_USER" --password-stdin
+
+                        cd /opt/taskflow
+
+                        docker compose -f docker-compose.prod.yml pull
+
+                        docker compose -f docker-compose.prod.yml up -d
+
+                        docker logout
+                    '''
+                }
+            }
+        }
+
         stage('Build Information') {
             steps {
                 sh 'git log -1 --oneline'
-                echo 'TaskFlow CI pipeline completed!'
+                echo 'TaskFlow CI/CD pipeline completed!'
             }
         }
     }
 
     post {
         success {
-            echo 'CI pipeline successful!'
+            echo 'CI/CD pipeline successful!'
         }
 
         failure {
-            echo 'CI pipeline failed. Check console output.'
+            echo 'CI/CD pipeline failed. Check console output.'
         }
 
         always {
-            echo 'TaskFlow CI pipeline execution finished.'
+            echo 'TaskFlow pipeline execution finished.'
         }
     }
 }
